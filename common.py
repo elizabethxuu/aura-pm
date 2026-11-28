@@ -79,12 +79,25 @@ def call_model(system, user, tool, max_tokens=4000):
         "max_tokens": max_tokens,
         "temperature": 0.2,
     }
-    req = urllib.request.Request(MODELS_URL, method="POST", data=json.dumps(payload).encode(), headers=_headers())
+    headers = {
+        "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    req = urllib.request.Request(MODELS_URL, method="POST", data=json.dumps(payload).encode(), headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read())
+            raw = resp.read()
+            status, final_url, ctype = resp.status, resp.geturl(), resp.headers.get("Content-Type")
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"GitHub Models error {e.code} for model {MODEL}: {e.read().decode()[:600]}") from None
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        raise RuntimeError(
+            f"GitHub Models returned a non-JSON reply (HTTP {status}, final url {final_url}, "
+            f"content-type {ctype}, {len(raw)} bytes). First 500 chars: {raw[:500]!r}"
+        ) from None
 
     choice = data["choices"][0]
     calls = choice["message"].get("tool_calls")
