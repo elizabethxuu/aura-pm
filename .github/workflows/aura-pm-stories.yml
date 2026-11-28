@@ -1,0 +1,30 @@
+name: Aura PM Stories
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  stories:
+    if: github.event.label.name == 'needs-stories'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Arrange files
+        run: |
+          mkdir -p aura_pm .aura-pm
+          cp __init__.py common.py review.py stories.py aura_pm/
+          cp salesforce-review-guidelines.md story-standards.md .aura-pm/
+      - run: pip install -r requirements.txt
+      - name: Generate stories
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m aura_pm.stories
