@@ -18,7 +18,7 @@ from aura_pm.common import DATA_RE, STORIES_MARKER, call_claude, gh, norm, upser
 
 MARKER = "<!-- aura-pm-review -->"
 GUIDELINES_PATH = Path(".aura-pm/salesforce-review-guidelines.md")
-MAX_DIFF_CHARS = 120_000
+MAX_DIFF_CHARS = int(os.environ.get("AURA_MAX_DIFF_CHARS", "12000"))  # free-tier models have small input limits
 LINK_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.I)
 
 SF_SUFFIXES = (
