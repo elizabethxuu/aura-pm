@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
   issues: write
+  models: read
 
 jobs:
   stories:
@@ -20,11 +21,13 @@ jobs:
       - name: Arrange files
         run: |
           mkdir -p aura_pm .aura-pm
-          cp __init__.py common.py review.py stories.py aura_pm/
-          cp salesforce-review-guidelines.md story-standards.md .aura-pm/
-      - run: pip install -r requirements.txt
+          for f in __init__.py common.py review.py stories.py; do
+            if [ -f "$f" ]; then cp "$f" aura_pm/; fi
+          done
+          for f in salesforce-review-guidelines.md story-standards.md; do
+            if [ -f "$f" ]; then cp "$f" .aura-pm/; fi
+          done
       - name: Generate stories
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m aura_pm.stories
