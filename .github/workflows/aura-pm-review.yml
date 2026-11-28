@@ -8,6 +8,7 @@ permissions:
   contents: read
   pull-requests: write
   issues: read
+  models: read
 
 concurrency:
   group: aura-pm-${{ github.event.pull_request.number }}
@@ -25,11 +26,14 @@ jobs:
       - name: Arrange files
         run: |
           mkdir -p aura_pm .aura-pm
-          cp __init__.py common.py review.py stories.py aura_pm/
-          cp salesforce-review-guidelines.md story-standards.md .aura-pm/
-      - run: pip install -r requirements.txt
+          for f in __init__.py common.py review.py stories.py; do
+            if [ -f "$f" ]; then cp "$f" aura_pm/; fi
+          done
+          for f in salesforce-review-guidelines.md story-standards.md; do
+            if [ -f "$f" ]; then cp "$f" .aura-pm/; fi
+          done
       - name: Run Aura PM review
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AURA_MAX_DIFF_CHARS: "12000"
         run: python -m aura_pm.review
